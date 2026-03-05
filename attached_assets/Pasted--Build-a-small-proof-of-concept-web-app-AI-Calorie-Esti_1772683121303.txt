@@ -1,0 +1,129 @@
+
+
+Build a small proof-of-concept web app: “AI Calorie Estimator (Realtime)”
+
+Goal
+
+Create a minimal prototype that demonstrates an AI-driven calorie estimate from a natural-language food description. The app must feel “realtime” while typing (with debounce), show a loading indicator during requests, and display the estimate as soon as it’s ready.
+
+Tech requirements
+
+Use a simple web stack that runs cleanly on Replit (preferred: Node.js + Express backend + vanilla HTML/CSS/JS frontend, or React if easier).
+
+Use environment-safe handling (do not hardcode secrets).
+
+The app should run with one command and expose a single page UI.
+
+
+UI requirements (single page)
+
+1. API Key input (top of page)
+
+Label: “OpenAI API Key”
+
+Input type: password
+
+Store it only in memory (no database needed). It can be kept in frontend state for the session.
+
+Show a small status (“Key set” / “Missing key”) and disable the food input if the key is missing.
+
+
+
+2. Food description input (below API key)
+
+Large text input (textarea is fine)
+
+Placeholder example: “chicken, rice, mashed potatoes, green beans”
+
+Debounce user typing: wait ~600–1000ms after last keystroke before calling the API.
+
+Only call the API if:
+
+API key is present
+
+The text is non-empty and at least a few characters
+
+
+
+
+3. Loading indicator
+
+When a request is in flight, show “Estimating…” with a spinner or subtle indicator.
+
+
+
+4. Result display
+
+Show: “Estimated calories: ####”
+
+Update automatically whenever a new debounced request returns.
+
+If the response isn’t a valid number, show an error like “Invalid response from model” (but the model prompt must be designed to avoid this).
+
+
+
+
+Behavior requirements
+
+Debounced calls should cancel/ignore previous in-flight responses:
+
+If the user types again and triggers a new request, the older response should not overwrite the newer result (use a request counter / timestamp / abort controller).
+
+
+Handle errors:
+
+Invalid/missing key
+
+Network/API errors
+
+Non-numeric responses (must be guarded against)
+
+
+
+OpenAI API requirements (critical)
+
+The AI response must be strictly a number only (digits only, optionally with a decimal). No words, no units, no punctuation, no extra whitespace, no JSON.
+
+Use the API key provided by the user.
+
+Use a prompt / system instruction that enforces numeric-only output.
+
+If possible, use a structured approach (like JSON schema / response formatting features) only if it still guarantees the response is purely a number. Otherwise, do strict prompt enforcement and parse/validate.
+
+
+Backend proxy requirement (preferred)
+
+For safety and to avoid exposing the key in client network logs, implement:
+
+Frontend calls your backend endpoint /estimate with { foodText, apiKey }
+
+Backend calls OpenAI and returns { calories: number }
+
+Even though the key comes from the user, keep OpenAI calling logic on the server side.
+
+
+Prompt to send to OpenAI (must implement exactly this intent)
+
+System: “You are a calorie estimation engine. Output only a single number representing estimated total calories for the described food. No other text.”
+
+User: The food description text.
+
+
+Also:
+
+Add light assumptions: “Assume typical portions unless quantities are specified.”
+
+But still return ONLY the number.
+
+
+Deliverables
+
+A working Replit project with clear run instructions
+
+One page UI
+
+Debounced realtime estimate + loading indicator
+
+Robust numeric-only parsing/validation
+
+
