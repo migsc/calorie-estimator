@@ -38,7 +38,11 @@ export async function registerRoutes(
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error("OpenAI API error:", errorData);
-        return res.status(400).json({ message: "Invalid API key or OpenAI error" });
+        return res.status(response.status).json({ 
+          message: "OpenAI API Error",
+          details: errorData,
+          statusCode: response.status
+        });
       }
 
       const data = await response.json();
@@ -49,7 +53,10 @@ export async function registerRoutes(
       
       if (isNaN(calories)) {
         console.error("Non-numeric response from model:", content);
-        return res.status(500).json({ message: "Invalid non-numeric response from model" });
+        return res.status(500).json({ 
+          message: "Invalid non-numeric response from model",
+          details: { rawContent: content }
+        });
       }
 
       res.status(200).json({ calories });

@@ -4,7 +4,7 @@ import { api, type EstimateSuccessResponse } from "@shared/routes";
 interface UseEstimateResult {
   calories: number | null;
   isLoading: boolean;
-  error: string | null;
+  error: any | null;
 }
 
 export function useEstimate(foodText: string, apiKey: string): UseEstimateResult {
@@ -45,12 +45,14 @@ export function useEstimate(foodText: string, apiKey: string): UseEstimateResult
 
         if (!response.ok) {
           // If the backend returns a defined error schema, try to parse it
+          let errorData;
           try {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Failed to estimate calories");
+            errorData = await response.json();
           } catch (e) {
             throw new Error(`HTTP Error: ${response.status}`);
           }
+          // Throw the whole object so we can display it
+          throw errorData;
         }
 
         const data = await response.json();
@@ -66,7 +68,7 @@ export function useEstimate(foodText: string, apiKey: string): UseEstimateResult
         }
         
         console.error("Estimation failed:", err);
-        setError("Invalid response from model");
+        setError(err as any);
       } finally {
         if (!signal.aborted) {
           setIsLoading(false);

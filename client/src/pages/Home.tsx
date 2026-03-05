@@ -140,10 +140,17 @@ export default function Home() {
                 ) : error ? (
                   <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                    className="flex items-center gap-3 text-destructive"
+                    className="flex flex-col items-center gap-3 text-destructive w-full"
                   >
-                    <AlertCircle className="w-5 h-5" />
-                    <span className="font-medium">{error}</span>
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="w-5 h-5 shrink-0" />
+                      <span className="font-semibold">{typeof error === 'string' ? error : 'An error occurred'}</span>
+                    </div>
+                    {typeof error === 'object' && error !== null && (
+                      <div className="w-full mt-2 p-3 rounded-lg bg-red-100/50 text-xs font-mono overflow-auto max-h-[200px] whitespace-pre-wrap text-left border border-red-200">
+                        {JSON.stringify(error, null, 2)}
+                      </div>
+                    )}
                   </motion.div>
                 ) : calories !== null ? (
                   <motion.div 
